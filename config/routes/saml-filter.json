@@ -1,0 +1,36 @@
+{
+    "name": "saml-filter",
+    "baseURI": "http://sample.example.com:8081",
+    "condition": "${find(request.uri.path, '^/home')}",
+    "handler": {
+      "type": "Chain",
+      "config": {
+        "filters": [
+          {
+            "name": "SamlFilter",
+            "type": "SamlFederationFilter",
+            "config": {
+              "assertionMapping": {
+                "name": "cn",
+                "surname": "sn"
+              },
+              "subjectMapping": "sp-subject-name",
+              "redirectURI": "/home/saml-filter"
+            }
+          },
+          {
+            "name": "SetSamlHeaders",
+            "type": "HeaderFilter",
+            "config": {
+              "messageType": "REQUEST",
+              "add": {
+                "x-saml-cn": [ "${toString(session.name)}" ],
+                "x-saml-sn": [ "${toString(session.surname)}" ]
+              }
+            }
+          }
+        ],
+        "handler": "ReverseProxyHandler"
+      }
+    }
+  }

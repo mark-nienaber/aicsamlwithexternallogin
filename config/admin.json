@@ -1,0 +1,49 @@
+{
+  "connectors": [
+    {
+      "port": 9090
+    },
+    {
+      "port": 9443,
+      "tls": "ServerTlsOptions-1"
+    }
+  ],
+  "heap": [
+    {
+      "name": "ServerTlsOptions-1",
+      "type": "ServerTlsOptions",
+      "config": {
+        "keyManager": {
+          "type": "SecretsKeyManager",
+          "config": {
+            "signingSecretId": "key.manager.secret.id",
+            "secretsProvider": "ServerIdentityStore"
+          }
+        }
+      }
+    },
+    {
+      "type": "FileSystemSecretStore",
+      "name": "SecretsPasswords",
+      "config": {
+        "directory": "/opt/identity-gateway-2024.6.0/secrets",
+        "format": "PLAIN"
+      }
+    },
+    {
+      "name": "ServerIdentityStore",
+      "type": "KeyStoreSecretStore",
+      "config": {
+        "file": "/opt/identity-gateway-2024.6.0/secrets/keystore.pkcs12",
+        "storePasswordSecretId": "keystore.pass",
+        "secretsProvider": "SecretsPasswords",
+        "mappings": [
+          {
+            "secretId": "key.manager.secret.id",
+            "aliases": ["https-connector-key"]
+          }
+        ]
+      }
+    }
+  ]
+}
